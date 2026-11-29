@@ -14,7 +14,7 @@ export function AcceptInvitationForm({ token }: { token: string }) {
       const response = await fetch("/api/invitations/accept", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
       const data = await response.json();
       if (!response.ok) { setMessage(data.error || "This invitation is invalid or expired."); return; }
-      router.replace("/dashboard");
+      router.replace("/onboarding");
       router.refresh();
     } catch { setMessage("We couldn’t accept this invitation. Please try again."); }
     finally { setBusy(false); }

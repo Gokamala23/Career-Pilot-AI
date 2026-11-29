@@ -7,6 +7,7 @@ const navigation = [
   { label: "Contacts", href: "/dashboard#contacts", icon: "♧" },
   { label: "Upcoming", href: "/dashboard#upcoming", icon: "◷" },
   { label: "Documents", href: "/dashboard#documents", icon: "▤" },
+  { label: "Your profile", href: "/dashboard/profile", icon: "◎" },
 ];
 
 export function AppSidebar({ name, email }: { name?: string | null; email?: string | null }) {
