@@ -2,7 +2,7 @@
 
 CareerPilot AI is a job-search workspace for candidates and career coaches. This repository is being built as an independent implementation guided by the publicly documented scope of [guvvalakarthik/careerpilot-ai](https://github.com/guvvalakarthik/careerpilot-ai).
 
-The implementation plan and current work are tracked in [GitHub issues](https://github.com/Gokamala23/Career-Pilot-AI/issues). The initial implementation pull request establishes the Next.js landing page and workspace shell. Database setup is being implemented next; authentication and persisted dashboard behavior are not available yet.
+The implementation plan and current work are tracked in [GitHub issues](https://github.com/Gokamala23/Career-Pilot-AI/issues). Current work includes the responsive workspace shell, PostgreSQL/Prisma foundation, credentials authentication, candidate onboarding, workspace membership controls, persisted job opportunity capture, and the first job intelligence endpoints.
 
 ## Development setup
 
@@ -17,7 +17,9 @@ npm run db:seed
 npm run dev
 ```
 
-Open `http://localhost:3000`. The demo seed provisions a candidate profile, a sample workspace, six sample applications, one contact, an interview, and a task. Local demo credentials after the authentication issue is implemented: `demo@careerpilot.dev / demo1234`.
+Open `http://localhost:3000`. The demo seed provisions a candidate profile, a sample workspace, six sample applications, one contact, an interview, and a task. Local demo credentials: `demo@careerpilot.dev / demo1234`.
+
+Gemini job extraction requires `GOOGLE_GENERATIVE_AI_API_KEY` (and optionally `GEMINI_MODEL`). Fit scoring falls back to deterministic skill overlap when Gemini is not configured or returns invalid output. Production AI endpoints also require Upstash REST credentials for rate limiting.
 
 Local Prisma scripts accept only loopback PostgreSQL hosts. They prefer `LOCAL_DATABASE_URL`, then `DATABASE_URL`, then the Docker Compose default (`localhost:5434`). Do not use these scripts with production credentials.
 
