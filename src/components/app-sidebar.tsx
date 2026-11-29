@@ -6,7 +6,7 @@ const navigation = [
   { label: "Pipeline", href: "/dashboard/pipeline", icon: "▥" },
   { label: "Contacts", href: "/dashboard/contacts", icon: "♧" },
   { label: "Upcoming", href: "/dashboard/upcoming", icon: "◷" },
-  { label: "Documents", href: "/dashboard#documents", icon: "▤" },
+  { label: "Documents", href: "/dashboard/documents", icon: "▤" },
   { label: "Your profile", href: "/dashboard/profile", icon: "◎" },
 ];
 
