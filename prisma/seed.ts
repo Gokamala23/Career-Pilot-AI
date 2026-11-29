@@ -51,6 +51,8 @@ async function main() {
     });
   }
 
+  const northstarApplication = await db.application.findUniqueOrThrow({ where: { opportunityId: "opportunity-northstar" } });
+
   await db.contact.upsert({
     where: { id: "contact-demo-mentor" },
     update: { name: "Ananya Rao", role: "Product Lead", companyId: "company-opportunity-northstar" },
@@ -59,12 +61,12 @@ async function main() {
   await db.interview.upsert({
     where: { id: "interview-demo-northstar" },
     update: { type: InterviewKind.BEHAVIORAL, interviewer: "Ananya Rao", scheduledAt: interviewTime },
-    create: { id: "interview-demo-northstar", workspaceId: workspace.id, applicationId: "opportunity-northstar", type: InterviewKind.BEHAVIORAL, scheduledAt: interviewTime, interviewer: "Ananya Rao" },
+    create: { id: "interview-demo-northstar", workspaceId: workspace.id, applicationId: northstarApplication.id, type: InterviewKind.BEHAVIORAL, scheduledAt: interviewTime, interviewer: "Ananya Rao" },
   });
   await db.task.upsert({
     where: { id: "task-demo-prep" },
     update: { title: "Prepare interview stories", status: TaskStatus.OPEN, dueAt: taskTime },
-    create: { id: "task-demo-prep", workspaceId: workspace.id, ownerId: user.id, applicationId: "opportunity-northstar", interviewId: "interview-demo-northstar", title: "Prepare interview stories", description: "Choose two examples about product decisions and collaboration.", dueAt: taskTime },
+    create: { id: "task-demo-prep", workspaceId: workspace.id, ownerId: user.id, applicationId: northstarApplication.id, interviewId: "interview-demo-northstar", title: "Prepare interview stories", description: "Choose two examples about product decisions and collaboration.", dueAt: taskTime },
   });
   console.log("Seeded demo workspace", { email: user.email, workspace: workspace.name, credentials: "demo@careerpilot.dev / demo1234" });
 }
