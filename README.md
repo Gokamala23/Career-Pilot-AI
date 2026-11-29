@@ -21,6 +21,8 @@ Open `http://localhost:3000`. The demo seed provisions a candidate profile, a sa
 
 Local Prisma scripts accept only loopback PostgreSQL hosts. They prefer `LOCAL_DATABASE_URL`, then `DATABASE_URL`, then the Docker Compose default (`localhost:5434`). Do not use these scripts with production credentials.
 
+See [database migration safety](docs/DATABASE_MIGRATIONS.md) for the production release and rollback workflow.
+
 ## Reference scope
 
 The intended feature set is documented in [the source repository](https://github.com/guvvalakarthik/careerpilot-ai). This implementation is independent and tracks its own behavior through the linked issues. Features that need Gemini, R2, Resend, Upstash, Inngest, or Sentry require their own service credentials. The source's known limitations remain outside parity scope: URL scraping, saved assistant chats/citations, PostgreSQL RLS, and a complete mounted dark theme.
