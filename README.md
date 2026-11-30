@@ -19,7 +19,7 @@ npm run dev
 
 Open `http://localhost:3000`. The demo seed provisions a candidate profile, a sample workspace, six sample applications, one contact, an interview, and a task. Local demo credentials: `demo@careerpilot.dev / demo1234`.
 
-Gemini job extraction requires `GOOGLE_GENERATIVE_AI_API_KEY` (and optionally `GEMINI_MODEL`). Fit scoring falls back to deterministic skill overlap when Gemini is not configured or returns invalid output. Production AI endpoints also require Upstash REST credentials for rate limiting.
+Gemini job extraction and resume matching require `GOOGLE_GENERATIVE_AI_API_KEY` (and optionally `GEMINI_MODEL`). Job fit scoring falls back to deterministic skill overlap when Gemini is not configured or returns invalid output; resume matching returns a clear service error because a model-based resume comparison cannot be estimated. Production AI endpoints also require Upstash REST credentials for rate limiting. The document vault requires Cloudflare R2 credentials; see [document vault setup](docs/DOCUMENT_VAULT.md) and [resume matching](docs/RESUME_MATCHING.md). R2 behavior needs credential-backed integration verification.
 
 Local Prisma scripts accept only loopback PostgreSQL hosts. They prefer `LOCAL_DATABASE_URL`, then `DATABASE_URL`, then the Docker Compose default (`localhost:5434`). Do not use these scripts with production credentials.
 

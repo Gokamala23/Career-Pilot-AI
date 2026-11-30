@@ -399,6 +399,10 @@ model ResumeVersion {
   documentId String
   version    Int
   label      String?
+  storageKey String?
+  fileName   String?
+  mimeType   String?
+  sizeBytes  Int?
   createdAt  DateTime @default(now())
   document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
   applications Application[]
