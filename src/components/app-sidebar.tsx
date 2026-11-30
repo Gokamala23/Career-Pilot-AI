@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const navigation = [
   { label: "Overview", href: "/dashboard", icon: "◫", active: true },
@@ -8,7 +9,7 @@ const navigation = [
   { label: "Documents", href: "/dashboard#documents", icon: "▤" },
 ];
 
-export function AppSidebar() {
+export function AppSidebar({ name, email }: { name?: string | null; email?: string | null }) {
   return (
     <aside className="app-sidebar">
       <Link className="brand sidebar-brand" href="/">Career<span>Pilot</span><i>AI</i></Link>
@@ -19,7 +20,7 @@ export function AppSidebar() {
       </nav>
       <div className="sidebar-spacer" />
       <div className="coach-card"><span className="coach-star">✳</span><b>A steady step forward</b><p>Small, focused actions add up. Your plan is taking shape.</p></div>
-      <div className="profile-link"><span className="profile-avatar">G</span><span><b>Guest preview</b><small>Candidate profile</small></span><span className="profile-menu">•••</span></div>
+      <div className="profile-link"><span className="profile-avatar">{(name || email || "U").slice(0, 1).toUpperCase()}</span><span><b>{name || "CareerPilot member"}</b><small>{email || "Candidate profile"}</small></span><SignOutButton /></div>
     </aside>
   );
 }
