@@ -100,6 +100,7 @@ model User {
   accounts        Account[]
   sessions        Session[]
   memberships     Membership[]
+  sentWorkspaceInvitations WorkspaceInvitation[] @relation("WorkspaceInvitedBy")
   passwordResetTokens PasswordResetToken[]
   profile         CandidateProfile?
   auditEvents     AuditEvent[]
@@ -164,6 +165,7 @@ model Workspace {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   memberships Membership[]
+  invitations WorkspaceInvitation[]
   companies    Company[]
   opportunities JobOpportunity[]
   applications Application[]
@@ -188,6 +190,22 @@ model Membership {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([workspaceId, userId])
   @@index([userId])
+}
+
+model WorkspaceInvitation {
+  id          String        @id @default(cuid())
+  workspaceId String
+  email       String
+  role        WorkspaceRole @default(SEEKER)
+  tokenHash   String        @unique
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy User @relation("WorkspaceInvitedBy", fields: [invitedById], references: [id], onDelete: Cascade)
+  @@index([workspaceId, expiresAt])
+  @@index([email, expiresAt])
 }
 
 model CandidateProfile {
@@ -381,6 +399,10 @@ model ResumeVersion {
   documentId String
   version    Int
   label      String?
+  storageKey String?
+  fileName   String?
+  mimeType   String?
+  sizeBytes  Int?
   createdAt  DateTime @default(now())
   document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
   applications Application[]
