@@ -6,7 +6,7 @@ import { db } from "@/server/db";
 import { accessErrorResponse, assertWorkspaceRecordLinks, requireWorkspaceMembership } from "@/server/tenancy";
 import { opportunityInputSchema, validateOpportunityInput } from "@/server/opportunity-input";
 
-const querySchema = z.object({ q: z.string().trim().max(100).optional(), stage: z.nativeEnum(ApplicationStage).optional(), saved: z.enum(["true", "false"]).optional(), location: z.string().trim().max(100).optional() });
+const querySchema = z.object({ q: z.string().trim().max(100).optional(), company: z.string().trim().max(100).optional(), stage: z.nativeEnum(ApplicationStage).optional(), saved: z.enum(["true", "false"]).optional(), location: z.string().trim().max(100).optional() });
 type Context = { params: Promise<{ workspaceId: string }> };
 
 export async function GET(request: Request, { params }: Context) {
@@ -16,7 +16,7 @@ export async function GET(request: Request, { params }: Context) {
     const membership = await requireWorkspaceMembership(session?.user?.id, workspaceId);
     const parsed = querySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
     if (!parsed.success) return NextResponse.json({ error: "Invalid search filters." }, { status: 400 });
-    const { q, stage, saved, location } = parsed.data;
+    const { q, company, stage, saved, location } = parsed.data;
     const applicationFilter: Prisma.ApplicationWhereInput = {
       ...(membership.role === WorkspaceRole.SEEKER ? { ownerId: session!.user!.id } : {}),
       ...(stage ? { stage } : {}), ...(saved ? { isSaved: saved === "true" } : {}),
@@ -28,7 +28,7 @@ export async function GET(request: Request, { params }: Context) {
       { company: { is: { name: { contains: q, mode: "insensitive" as const } } } },
     ] : undefined;
     const opportunities = await db.jobOpportunity.findMany({
-      where: { workspaceId, ...(location ? { location: { contains: location, mode: "insensitive" } } : {}), ...(search ? { OR: search } : {}), application: { is: applicationFilter } },
+      where: { workspaceId, ...(company ? { company: { is: { name: { contains: company, mode: "insensitive" } } } } : {}), ...(location ? { location: { contains: location, mode: "insensitive" } } : {}), ...(search ? { OR: search } : {}), application: { is: applicationFilter } },
       include: { company: { select: { id: true, name: true } }, application: { select: { id: true, stage: true, isSaved: true, fitScore: true, ownerId: true, createdAt: true } } },
       orderBy: { createdAt: "desc" }, take: 100,
     });
