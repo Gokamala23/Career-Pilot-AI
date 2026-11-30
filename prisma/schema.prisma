@@ -1,0 +1,491 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkspaceRole {
+  OWNER
+  COACH
+  SEEKER
+}
+enum ApplicationStage {
+  CAPTURED
+  RESEARCHING
+  READY_TO_APPLY
+  APPLIED
+  INTERVIEWING
+  OFFER
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  ARCHIVED
+}
+enum TaskStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+enum InterviewKind {
+  PHONE_SCREEN
+  TECHNICAL
+  SYSTEM_DESIGN
+  BEHAVIORAL
+  HR
+  ONSITE
+  OTHER
+}
+enum InterviewResult {
+  PENDING
+  PASSED
+  FAILED
+  NO_SHOW
+  CANCELLED
+}
+enum FileKind {
+  RESUME
+  COVER_LETTER
+  CERTIFICATE
+  PORTFOLIO
+  OFFER_LETTER
+  OTHER
+}
+enum AiOperation {
+  JOB_EXTRACTION
+  FIT_SCORING
+  OUTREACH_DRAFT
+  INTERVIEW_QUESTIONS
+  FOLLOW_UP_DRAFT
+  RESUME_SUGGESTION
+  ASSISTANT_CHAT
+}
+enum AiState {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+enum KnowledgeKind {
+  DOCUMENT
+  CANDIDATE_PROFILE
+  JOB_OPPORTUNITY
+}
+enum IndexState {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+enum NoticeKind {
+  TASK_DUE
+  DEADLINE_APPROACHING
+  INTERVIEW_UPCOMING
+  APPLICATION_STALE
+  SYSTEM
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String?
+  email           String    @unique
+  emailVerified   DateTime?
+  passwordHash    String?
+  image           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  accounts        Account[]
+  sessions        Session[]
+  memberships     Membership[]
+  passwordResetTokens PasswordResetToken[]
+  profile         CandidateProfile?
+  auditEvents     AuditEvent[]
+  notifications   Notification[]
+  aiRuns          AiRun[]
+  applications    Application[] @relation("ApplicationOwner")
+  contacts        Contact[] @relation("ContactOwner")
+  tasks           Task[] @relation("TaskOwner")
+  documents       Document[] @relation("DocumentOwner")
+  knowledgeSources KnowledgeSource[] @relation("KnowledgeOwner")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+}
+
+model Workspace {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  memberships Membership[]
+  companies    Company[]
+  opportunities JobOpportunity[]
+  applications Application[]
+  contacts     Contact[]
+  interviews   Interview[]
+  tasks        Task[]
+  documents    Document[]
+  aiRuns       AiRun[]
+  knowledgeSources KnowledgeSource[]
+  knowledgeChunks KnowledgeChunk[]
+  auditEvents  AuditEvent[]
+  notifications Notification[]
+}
+
+model Membership {
+  id          String       @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(SEEKER)
+  createdAt   DateTime     @default(now())
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+model CandidateProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  headline        String?
+  summary         String?
+  skills          String[] @default([])
+  yearsExperience Float?
+  locations       String[] @default([])
+  desiredRoles    String[] @default([])
+  minSalary       Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  website     String?
+  industry    String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  opportunities JobOpportunity[]
+  contacts Contact[]
+  @@index([workspaceId, name])
+}
+
+model JobOpportunity {
+  id                  String   @id @default(cuid())
+  workspaceId         String
+  companyId           String?
+  title               String?
+  rawInput            String?  @db.Text
+  sourceUrl           String?
+  location            String?
+  employmentType      String?
+  requiredSkills      String[] @default([])
+  preferredSkills     String[] @default([])
+  experienceRequired  String?
+  salaryRange         String?
+  applicationDeadline DateTime?
+  extractedAt         DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  application Application?
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, title])
+}
+
+model Application {
+  id                 String           @id @default(cuid())
+  workspaceId        String
+  ownerId            String
+  opportunityId      String           @unique
+  stage              ApplicationStage @default(CAPTURED)
+  isSaved            Boolean          @default(false)
+  fitScore           Int?
+  fitReasons         Json?
+  missingSkills      String[]         @default([])
+  appliedAt          DateTime?
+  tailoringStartedAt DateTime?
+  outcomeNotes       String?
+  lastStageAt        DateTime         @default(now())
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  owner User @relation("ApplicationOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  opportunity JobOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  interviews Interview[]
+  tasks Task[]
+  outreach OutreachMessage[]
+  decisions DecisionEvent[]
+  resumeLinks ResumeVersion[]
+  @@index([workspaceId, stage])
+  @@index([workspaceId, isSaved])
+  @@index([workspaceId, ownerId])
+}
+
+model DecisionEvent {
+  id            String           @id @default(cuid())
+  applicationId String
+  fromStage     ApplicationStage
+  toStage       ApplicationStage
+  note          String?
+  createdAt     DateTime         @default(now())
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  @@index([applicationId, createdAt])
+}
+
+model Contact {
+  id              String    @id @default(cuid())
+  workspaceId     String
+  ownerId         String
+  companyId       String?
+  name            String
+  role            String?
+  email           String?
+  linkedinUrl     String?
+  relationship    String?
+  lastInteraction DateTime?
+  nextAction      String?
+  notes           String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  owner User @relation("ContactOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  outreach OutreachMessage[]
+  @@index([workspaceId, ownerId])
+  @@index([workspaceId, name])
+}
+
+model OutreachMessage {
+  id            String   @id @default(cuid())
+  applicationId String?
+  contactId     String
+  subject       String?
+  body          String   @db.Text
+  approved      Boolean  @default(false)
+  sentAt        DateTime?
+  createdAt     DateTime @default(now())
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  @@index([contactId, createdAt])
+}
+
+model Interview {
+  id            String         @id @default(cuid())
+  workspaceId   String
+  applicationId String
+  type          InterviewKind  @default(OTHER)
+  scheduledAt   DateTime
+  durationMins  Int            @default(60)
+  interviewer   String?
+  notes         String?        @db.Text
+  outcome       InterviewResult @default(PENDING)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  tasks Task[]
+  @@index([workspaceId, scheduledAt])
+}
+
+model Task {
+  id            String     @id @default(cuid())
+  workspaceId   String
+  ownerId       String
+  applicationId String?
+  interviewId   String?
+  title         String
+  description   String?    @db.Text
+  status        TaskStatus @default(OPEN)
+  dueAt         DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  owner User @relation("TaskOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  interview Interview? @relation(fields: [interviewId], references: [id], onDelete: SetNull)
+  @@index([workspaceId, status, dueAt])
+  @@index([workspaceId, ownerId])
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  workspaceId String
+  ownerId     String
+  type        FileKind @default(OTHER)
+  fileName    String
+  storageKey  String   @unique
+  mimeType    String
+  sizeBytes   Int
+  createdAt   DateTime @default(now())
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  owner User @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  resumeVersions ResumeVersion[]
+  @@index([workspaceId, type])
+  @@index([workspaceId, ownerId])
+}
+
+model ResumeVersion {
+  id         String   @id @default(cuid())
+  documentId String
+  version    Int
+  label      String?
+  createdAt  DateTime @default(now())
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  applications Application[]
+  @@unique([documentId, version])
+}
+
+model SkillRelationship {
+  id            String   @id @default(cuid())
+  skillA        String
+  skillB        String
+  relationship  String
+  strength      Float    @default(0.5)
+  reason        String?
+  estimatedTime String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@unique([skillA, skillB, relationship])
+  @@index([skillA])
+  @@index([skillB])
+}
+
+model KnowledgeSource {
+  id                  String      @id @default(cuid())
+  workspaceId         String
+  ownerId             String
+  type                KnowledgeKind
+  sourceId            String
+  contentHash         String
+  indexStatus         IndexState  @default(PENDING)
+  embeddingModel      String      @default("gemini-embedding-001")
+  embeddingDimensions Int         @default(768)
+  indexVersion        Int         @default(1)
+  lastIndexedAt       DateTime?
+  errorMessage        String?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  owner User @relation("KnowledgeOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  chunks KnowledgeChunk[]
+  @@unique([workspaceId, type, sourceId])
+  @@unique([id, workspaceId])
+  @@index([workspaceId, ownerId, type])
+  @@index([workspaceId, indexStatus])
+}
+
+model KnowledgeChunk {
+  id                String   @id @default(cuid())
+  knowledgeSourceId String
+  workspaceId       String
+  chunkIndex        Int
+  content           String   @db.Text
+  contentHash       String
+  tokenCount        Int
+  metadata           Json?
+  embedding          Unsupported("vector(768)")
+  createdAt          DateTime @default(now())
+  knowledgeSource KnowledgeSource @relation(fields: [knowledgeSourceId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@unique([knowledgeSourceId, chunkIndex])
+  @@index([workspaceId, knowledgeSourceId])
+  @@index([embedding], map: "KnowledgeChunk_embedding_hnsw_idx")
+}
+
+model AiRun {
+  id           String      @id @default(cuid())
+  workspaceId  String
+  userId       String
+  type         AiOperation
+  status       AiState     @default(PENDING)
+  model        String?
+  inputSummary String?
+  output       Json?
+  errorMessage String?
+  latencyMs    Int?
+  createdAt    DateTime    @default(now())
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([workspaceId, type, createdAt])
+}
+
+model AuditEvent {
+  id          String   @id @default(cuid())
+  workspaceId String?
+  userId      String?
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([workspaceId, createdAt])
+}
+
+model Notification {
+  id          String     @id @default(cuid())
+  workspaceId String
+  userId      String
+  type        NoticeKind @default(SYSTEM)
+  title       String
+  body        String?
+  readAt      DateTime?
+  createdAt   DateTime   @default(now())
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, readAt])
+  @@index([workspaceId, createdAt])
+}

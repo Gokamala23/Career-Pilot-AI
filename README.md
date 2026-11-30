@@ -2,4 +2,27 @@
 
 CareerPilot AI is a job-search workspace for candidates and career coaches. This repository is being built as an independent implementation guided by the publicly documented scope of [guvvalakarthik/careerpilot-ai](https://github.com/guvvalakarthik/careerpilot-ai).
 
-The implementation plan and current work are tracked in [GitHub issues](https://github.com/Gokamala23/Career-Pilot-AI/issues). This initial repository commit establishes the project; feature work is submitted as reviewable pull requests.
+The implementation plan and current work are tracked in [GitHub issues](https://github.com/Gokamala23/Career-Pilot-AI/issues). The initial implementation pull request establishes the Next.js landing page and workspace shell. Database setup is being implemented next; authentication and persisted dashboard behavior are not available yet.
+
+## Development setup
+
+Requirements: Node.js 20+, npm, and Docker Desktop.
+
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run db:up
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Open `http://localhost:3000`. The demo seed provisions a candidate profile, a sample workspace, six sample applications, one contact, an interview, and a task. Local demo credentials after the authentication issue is implemented: `demo@careerpilot.dev / demo1234`.
+
+Local Prisma scripts accept only loopback PostgreSQL hosts. They prefer `LOCAL_DATABASE_URL`, then `DATABASE_URL`, then the Docker Compose default (`localhost:5434`). Do not use these scripts with production credentials.
+
+See [database migration safety](docs/DATABASE_MIGRATIONS.md) for the production release and rollback workflow.
+
+## Reference scope
+
+The intended feature set is documented in [the source repository](https://github.com/guvvalakarthik/careerpilot-ai). This implementation is independent and tracks its own behavior through the linked issues. Features that need Gemini, R2, Resend, Upstash, Inngest, or Sentry require their own service credentials. The source's known limitations remain outside parity scope: URL scraping, saved assistant chats/citations, PostgreSQL RLS, and a complete mounted dark theme.
