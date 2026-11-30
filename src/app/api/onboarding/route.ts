@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import { requestCandidateProfileIndex } from "@/inngest/events";
 import { candidateProfileSchema, profileWriteData } from "@/server/candidate-profile";
 
 const onboardingSchema = candidateProfileSchema.extend({ workspaceName: z.string().trim().min(2).max(80).optional(), invitationToken: z.string().min(20).max(128).optional() });
@@ -46,6 +47,7 @@ export async function POST(request: Request) {
       await tx.auditEvent.create({ data: { workspaceId, userId: session.user!.id, action: "candidate.onboarding.completed", entityType: "CandidateProfile", entityId: profile.id } });
       return { workspaceId, role, profile };
     });
+    await requestCandidateProfileIndex({ profileId: result.profile.id, userId: session.user.id });
     return NextResponse.json(result);
   } catch {
     return NextResponse.json({ error: "This invitation is invalid, expired, or already used. Check it and try again." }, { status: 400 });

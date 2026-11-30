@@ -2,6 +2,7 @@ import { FileKind, Prisma, WorkspaceRole } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { auth } from "@/server/auth";
+import { requestRagSourceIndex } from "@/inngest/events";
 import { db } from "@/server/db";
 import { validateDocument, safeFileName } from "@/server/document-files";
 import { deleteDocument, putDocument, StorageConfigurationError } from "@/server/r2";
@@ -54,6 +55,7 @@ export async function POST(request: Request, { params }: Context) {
       return created;
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     uploadedKey = undefined;
+    await requestRagSourceIndex({ workspaceId, type: "DOCUMENT", sourceId: document.id });
     return NextResponse.json({ document }, { status: 201 });
   } catch (error) {
     if (uploadedKey) try { await deleteDocument(uploadedKey); } catch { /* A later storage reconciliation can remove an orphan. */ }

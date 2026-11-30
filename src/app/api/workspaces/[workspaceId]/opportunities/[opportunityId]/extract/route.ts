@@ -1,6 +1,7 @@
 import { AiOperation, AiState, Prisma, WorkspaceRole } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/server/auth";
+import { requestRagSourceIndex } from "@/inngest/events";
 import { db } from "@/server/db";
 import { AI_MODEL, AiUnavailableError, generateValidatedJson } from "@/server/ai";
 import { MAX_AI_SOURCE_CHARS, extractedJobSchema, untrustedPromptBlock } from "@/server/ai-boundaries";
@@ -42,6 +43,7 @@ export async function POST(_request: Request, { params }: Context) {
       await tx.aiRun.update({ where: { id: run.id }, data: { status: AiState.SUCCEEDED, latencyMs: Date.now() - startedAt, output: extracted as Prisma.InputJsonValue } });
       return result;
     });
+    await requestRagSourceIndex({ workspaceId, type: "JOB_OPPORTUNITY", sourceId: updated.id });
     return NextResponse.json({ opportunity: updated, extracted });
   } catch (error) {
     if (aiRunId) await db.aiRun.update({ where: { id: aiRunId }, data: { status: AiState.FAILED, latencyMs: Date.now() - startedAt, errorMessage: error instanceof Error ? error.message.slice(0, 300) : "Extraction failed." } }).catch(() => undefined);

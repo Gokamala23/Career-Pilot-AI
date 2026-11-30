@@ -2,6 +2,7 @@ import { ApplicationStage, Prisma, WorkspaceRole } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/server/auth";
+import { requestRagSourceIndex } from "@/inngest/events";
 import { db } from "@/server/db";
 import { accessErrorResponse, assertWorkspaceRecordLinks, requireWorkspaceMembership } from "@/server/tenancy";
 import { opportunityInputSchema, validateOpportunityInput } from "@/server/opportunity-input";
@@ -57,6 +58,7 @@ export async function POST(request: Request, { params }: Context) {
       const application = await tx.application.create({ data: { workspaceId, ownerId: session!.user!.id, opportunityId: opportunity.id, stage: ApplicationStage.CAPTURED }, select: { id: true, stage: true, isSaved: true, ownerId: true } });
       return { ...opportunity, company: linkedCompany ? { id: linkedCompany.id, name: companyName || (await tx.company.findUniqueOrThrow({ where: { id: linkedCompany.id }, select: { name: true } })).name } : null, application };
     });
+    await requestRagSourceIndex({ workspaceId, type: "JOB_OPPORTUNITY", sourceId: result.id });
     return NextResponse.json({ opportunity: result }, { status: 201 });
   } catch (error) { return accessErrorResponse(error); }
 }

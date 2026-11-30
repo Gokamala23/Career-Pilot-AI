@@ -1,6 +1,7 @@
 import { WorkspaceRole } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/server/auth";
+import { requestRagSourceDeletion } from "@/inngest/events";
 import { db } from "@/server/db";
 import { deleteDocument, StorageConfigurationError } from "@/server/r2";
 import { accessErrorResponse, requireWorkspaceMembership } from "@/server/tenancy";
@@ -15,6 +16,7 @@ export async function DELETE(_request: Request, { params }: Context) {
     const keys = [...new Set([document.storageKey, ...document.resumeVersions.map((version) => version.storageKey).filter((key): key is string => Boolean(key))])];
     for (const key of keys) await deleteDocument(key);
     await db.document.delete({ where: { id: document.id } });
+    await requestRagSourceDeletion({ workspaceId, type: "DOCUMENT", sourceId: document.id });
     return NextResponse.json({ deleted: true });
   } catch (error) {
     if (error instanceof StorageConfigurationError) return NextResponse.json({ error: error.message, code: "STORAGE_UNAVAILABLE" }, { status: 503 });
