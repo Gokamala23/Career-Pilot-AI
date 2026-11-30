@@ -8,6 +8,7 @@ const navigation = [
   { label: "Upcoming", href: "/dashboard/upcoming", icon: "◷" },
   { label: "Documents", href: "/dashboard/documents", icon: "▤" },
   { label: "Assistant", href: "/dashboard/assistant", icon: "✦" },
+  { label: "Analytics", href: "/dashboard/analytics", icon: "▥" },
   { label: "Your profile", href: "/dashboard/profile", icon: "◎" },
 ];
 

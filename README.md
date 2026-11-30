@@ -21,6 +21,8 @@ Open `http://localhost:3000`. The demo seed provisions a candidate profile, a sa
 
 Gemini job extraction, resume matching, and the workspace assistant require `GOOGLE_GENERATIVE_AI_API_KEY` (and optionally `GEMINI_MODEL`). Job fit scoring falls back to deterministic skill overlap when Gemini is not configured or returns invalid output; resume matching and assistant chat return clear service errors when model configuration is missing. Production AI endpoints also require Upstash REST credentials for rate limiting. The document vault requires Cloudflare R2 credentials; see [document vault setup](docs/DOCUMENT_VAULT.md), [resume matching](docs/RESUME_MATCHING.md), and [workspace assistant](docs/WORKSPACE_ASSISTANT.md). R2 behavior needs credential-backed integration verification.
 
+Workspace funnel and operational metrics are documented in [analytics definitions](docs/ANALYTICS.md). They use workspace-authorized records, decision history, and bounded AI/RAG operational data.
+
 Local Prisma scripts accept only loopback PostgreSQL hosts. They prefer `LOCAL_DATABASE_URL`, then `DATABASE_URL`, then the Docker Compose default (`localhost:5434`). Do not use these scripts with production credentials.
 
 See [database migration safety](docs/DATABASE_MIGRATIONS.md) for the production release and rollback workflow.
