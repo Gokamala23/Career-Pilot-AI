@@ -5,8 +5,9 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
-export function RegisterForm() {
+export function RegisterForm({ callbackUrl = "/onboarding" }: { callbackUrl?: string }) {
   const router = useRouter();
+  const returnTo = callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") && !callbackUrl.includes("\\") ? callbackUrl : "/onboarding";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +22,7 @@ export function RegisterForm() {
       if (!response.ok) { setError(payload.error ?? "We couldn’t create your account. Please try again."); return; }
       const result = await signIn("credentials", { email, password, redirect: false });
       if (result?.error) { router.push("/login"); return; }
-      router.replace("/onboarding"); router.refresh();
+      router.replace(returnTo); router.refresh();
     } catch {
       setError("Account creation is temporarily unavailable. Please try again.");
     } finally { setBusy(false); }
