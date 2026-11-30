@@ -23,6 +23,8 @@ Gemini job extraction, resume matching, and the workspace assistant require `GOO
 
 Workspace funnel and operational metrics are documented in [analytics definitions](docs/ANALYTICS.md). They use workspace-authorized records, decision history, and bounded AI/RAG operational data.
 
+In-app reminder notifications require `CRON_SECRET` for the protected daily Vercel cron. See [notification operations](docs/NOTIFICATIONS.md) for deduplication behavior and schedule.
+
 Local Prisma scripts accept only loopback PostgreSQL hosts. They prefer `LOCAL_DATABASE_URL`, then `DATABASE_URL`, then the Docker Compose default (`localhost:5434`). Do not use these scripts with production credentials.
 
 See [database migration safety](docs/DATABASE_MIGRATIONS.md) for the production release and rollback workflow.

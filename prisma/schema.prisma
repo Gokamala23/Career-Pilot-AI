@@ -501,6 +501,7 @@ model Notification {
   id          String     @id @default(cuid())
   workspaceId String
   userId      String
+  dedupeKey   String?    @unique
   type        NoticeKind @default(SYSTEM)
   title       String
   body        String?
