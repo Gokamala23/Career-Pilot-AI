@@ -4,9 +4,9 @@ import { SignOutButton } from "@/components/sign-out-button";
 const navigation = [
   { label: "Overview", href: "/dashboard", icon: "◫", active: true },
   { label: "Pipeline", href: "/dashboard/pipeline", icon: "▥" },
-  { label: "Contacts", href: "/dashboard#contacts", icon: "♧" },
-  { label: "Upcoming", href: "/dashboard#upcoming", icon: "◷" },
-  { label: "Documents", href: "/dashboard#documents", icon: "▤" },
+  { label: "Contacts", href: "/dashboard/contacts", icon: "♧" },
+  { label: "Upcoming", href: "/dashboard/upcoming", icon: "◷" },
+  { label: "Documents", href: "/dashboard/documents", icon: "▤" },
   { label: "Your profile", href: "/dashboard/profile", icon: "◎" },
 ];
 
